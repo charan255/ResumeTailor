@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeTailor — Local-First ATS Resume Tailoring Engine</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">RT</div>
+        <div class="brand-text">
+          <h1>ResumeTailor</h1>
+          <span class="subtext">Local-First ATS Resume Engine</span>
+        </div>
+      </div>
+      <div class="nav-status">
+        <span class="status-badge" title="Local SQLite Database Connected">
+          <span class="dot online"></span> SQLite Active
+        </span>
+        <span class="status-badge" title="REST API Ready on 127.0.0.1:8001">
+          <span class="dot online"></span> Port 8001
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Tab Navigation -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-tailor">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Tailor Resume
+      </button>
+      <button class="tab-btn" data-tab="tab-profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Candidate Profile
+      </button>
+      <button class="tab-btn" data-tab="tab-projects">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        Projects Library
+      </button>
+      <button class="tab-btn" data-tab="tab-skills">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+        Skills Database
+      </button>
+      <button class="tab-btn" data-tab="tab-history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Past Runs
+      </button>
+    </nav>
+
+    <!-- TAB 1: TAILOR RESUME -->
+    <section id="tab-tailor" class="tab-content active">
+      <div class="tailor-grid">
+        <!-- Input Form Card -->
+        <div class="card form-card">
+          <div class="card-header">
+            <h2>Target Role & Requirements</h2>
+            <p>Analyze role requirements, identify missing capabilities, and generate ATS Word & PDF resumes.</p>
+          </div>
+
+          <form id="tailor-form">
+            <div class="form-group">
+              <label for="target_role">Target Job Role <span class="required">*</span></label>
+              <input type="text" id="target_role" name="target_role" placeholder="e.g. Senior Backend Engineer" required value="Senior Backend Engineer">
+              
+              <!-- Quick Role Presets -->
+              <div class="presets-row">
+                <span class="preset-label">Presets:</span>
+                <button type="button" class="preset-pill" data-role="Senior Distributed Backend Engineer" data-jd="Looking for a Senior Backend Engineer to architect high-throughput microservices using Python, FastAPI, Redis, Kafka, and PostgreSQL. Must have deep experience in distributed systems, API rate-limiting, and AWS deployments.">Backend & Systems</button>
+                <button type="button" class="preset-pill" data-role="AI / Machine Learning Engineer" data-jd="Seeking an ML Systems Engineer with expertise in PyTorch, HuggingFace, FastAPI, vector databases (pgvector/Qdrant), and production LLM RAG pipelines. Responsibilities include deploying low-latency model inference services.">AI & ML Systems</button>
+                <button type="button" class="preset-pill" data-role="Cloud DevOps & Platform Engineer" data-jd="We are hiring a Cloud Platform Engineer to maintain multi-region Kubernetes clusters, build automated GitOps delivery with ArgoCD/Terraform, and instrument Prometheus/Grafana observability on AWS.">DevOps & Cloud</button>
+                <button type="button" class="preset-pill" data-role="Staff Full-Stack Engineer" data-jd="Seeking a Staff Full Stack Engineer skilled in React, Next.js, TypeScript, Python FastAPI, and PostgreSQL. Must deliver scalable web architectures, design systems, and real-time collaborative features.">Full-Stack Lead</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="job_description">Job Description / Requirements (Optional)</label>
+                <button type="button" id="btn-paste-sample" class="text-link-btn">Paste Sample JD</button>
+              </div>
+              <textarea id="job_description" name="job_description" rows="7" placeholder="Paste full job posting or bullet points here for deep keyword and gap analysis..."></textarea>
+            </div>
+
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="export_pdf" name="export_pdf" checked>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-text">
+                  <strong>Export PDF (.pdf)</strong>
+                  <small>Automated conversion via docx2pdf or LibreOffice fallback</small>
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" id="btn-submit" class="primary-btn">
+              <span class="btn-text">Tailor Resume & Generate Breakdown</span>
+              <span class="spinner" id="btn-spinner" style="display:none;"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Companion Breakdown Card -->
+        <div class="card results-card" id="results-card">
+          <div class="empty-state" id="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            <h3>Ready to Tailor</h3>
+            <p>Select or enter a target role on the left and submit. Your ATS-optimized Word resume and technical companion breakdown will appear here.</p>
+          </div>
+
+          <div id="breakdown-content" style="display: none;">
+            <!-- Results Header & Downloads -->
+            <div class="results-header">
+              <div>
+                <span class="badge badge-success">Tailored Run #<span id="res-run-id"></span></span>
+                <h2 id="res-target-role" class="res-title">Target Role</h2>
+                <span class="res-timestamp" id="res-timestamp">Just now</span>
+              </div>
+              <div class="download-actions">
+                <a id="btn-download-docx" href="#" class="btn-download btn-docx" download>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  Download DOCX
+                </a>
+                <a id="btn-download-pdf" href="#" class="btn-download btn-pdf" download>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  Download PDF
+                </a>
+              </div>
+            </div>
+
+            <!-- PDF Status / Warning Banner -->
+            <div id="pdf-warning-banner" class="alert-box alert-warning" style="display: none;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <div id="pdf-warning-text"></div>
+            </div>
+
+            <!-- Companion Section 1: Included Projects -->
+            <div class="breakdown-section">
+              <div class="section-title-row">
+                <h3>Included Projects</h3>
+                <span class="section-meta" id="meta-projects-count">3 Projects</span>
+              </div>
+              <div id="included-projects-list" class="projects-grid"></div>
+            </div>
+
+            <!-- Companion Section 2: Newly Added / Missing Skills -->
+            <div class="breakdown-section">
+              <div class="section-title-row">
+                <h3>Newly Added & Critical Skills Identified</h3>
+                <span class="section-meta" id="meta-skills-count">0 Skills</span>
+              </div>
+              <div id="added-skills-list" class="skills-grid"></div>
+            </div>
+
+            <!-- Companion Section 3: Extracted Role Requirements -->
+            <div class="breakdown-section">
+              <div class="section-title-row">
+                <h3>Extracted Role Requirements Analysis</h3>
+              </div>
+              <div class="requirements-box">
+                <div class="req-row">
+                  <strong>Core Skills:</strong>
+                  <div id="req-core-skills" class="tags-container"></div>
+                </div>
+                <div class="req-row">
+                  <strong>Nice-to-Have:</strong>
+                  <div id="req-nice-skills" class="tags-container"></div>
+                </div>
+                <div class="req-row">
+                  <strong>Domain Keywords:</strong>
+                  <div id="req-domain-keywords" class="tags-container"></div>
+                </div>
+                <div class="req-row">
+                  <strong>Responsibilities:</strong>
+                  <ul id="req-responsibilities" class="bullet-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CANDIDATE PROFILE -->
+    <section id="tab-profile" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>Candidate Master Profile</h2>
+          <p>Stored user profile data queried during resume tailoring.</p>
+        </div>
+        <form id="profile-form">
+          <div class="grid-2col">
+            <div class="form-group">
+              <label for="prof_full_name">Full Name</label>
+              <input type="text" id="prof_full_name" value="{{ profile.full_name if profile else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label for="prof_email">Email</label>
+              <input type="email" id="prof_email" value="{{ profile.email if profile else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label for="prof_phone">Phone</label>
+              <input type="text" id="prof_phone" value="{{ profile.phone if profile else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label for="prof_location">Location</label>
+              <input type="text" id="prof_location" value="{{ profile.location if profile else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label for="prof_linkedin">LinkedIn URL</label>
+              <input type="url" id="prof_linkedin" value="{{ profile.linkedin_url if profile else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="prof_github">GitHub URL</label>
+              <input type="url" id="prof_github" value="{{ profile.github_url if profile else '' }}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="prof_base_summary">Base Professional Summary</label>
+            <textarea id="prof_base_summary" rows="4">{{ profile.base_summary if profile else '' }}</textarea>
+          </div>
+          <div class="form-group">
+            <label for="prof_education_json">Education (JSON Array)</label>
+            <textarea id="prof_education_json" rows="4" class="code-font">{{ profile.education | tojson(indent=2) if profile and profile.education else '[]' }}</textarea>
+          </div>
+          <button type="submit" class="primary-btn">Save Profile Changes</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROJECTS LIBRARY -->
+    <section id="tab-projects" class="tab-content">
+      <div class="card">
+        <div class="card-header flex-between">
+          <div>
+            <h2>Projects Library</h2>
+            <p>Database of existing real-world projects and role-aligned blueprints.</p>
+          </div>
+          <button type="button" id="btn-open-add-project" class="secondary-btn">+ Add New Project</button>
+        </div>
+
+        <div id="projects-table-container">
+          <div class="project-cards-grid" id="project-cards-grid">
+            {% for p in projects %}
+            <div class="project-mgmt-card {{ 'card-generated' if p.is_generated else '' }}">
+              <div class="proj-header-row">
+                <span class="badge {{ 'badge-warning' if p.is_generated else 'badge-primary' }}">
+                  {{ "Generated Blueprint" if p.is_generated else "Existing Real Project" }}
+                </span>
+                <button class="delete-btn" onclick="deleteProject({{ p.id }})" title="Delete project">✕</button>
+              </div>
+              <h3>{{ p.title }}</h3>
+              <p class="proj-domain">{{ p.domain }}</p>
+              <p class="proj-summary">{{ p.summary }}</p>
+              <div class="tags-container">
+                {% for t in p.tech_stack %}
+                <span class="tech-tag">{{ t }}</span>
+                {% endfor %}
+              </div>
+              <ul class="bullet-list">
+                {% for b in p.bullets %}
+                <li>{{ b }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SKILLS DATABASE -->
+    <section id="tab-skills" class="tab-content">
+      <div class="card">
+        <div class="card-header flex-between">
+          <div>
+            <h2>Skills Database</h2>
+            <p>Categorized skill inventory tracked across tailored runs.</p>
+          </div>
+          <button type="button" id="btn-open-add-skill" class="secondary-btn">+ Add New Skill</button>
+        </div>
+
+        <div class="skills-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Skill Name</th>
+                <th>Category</th>
+                <th>Proficiency Level</th>
+                <th style="width: 80px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="skills-table-body">
+              {% for s in skills %}
+              <tr>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.category }}</td>
+                <td>
+                  <span class="badge {{ 'badge-success' if s.proficiency_level == 'known' else ('badge-warning' if s.proficiency_level == 'learning' else 'badge-danger') }}">
+                    {{ s.proficiency_level }}
+                  </span>
+                </td>
+                <td>
+                  <button class="delete-btn" onclick="deleteSkill({{ s.id }})" title="Delete skill">✕</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PAST RUNS -->
+    <section id="tab-history" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>Past Tailored Resume Runs</h2>
+          <p>Audit trail of all generated ATS documents with instant download access.</p>
+        </div>
+        <div class="runs-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Target Role</th>
+                <th>Generated At</th>
+                <th>Projects Count</th>
+                <th>Added Skills</th>
+                <th>Downloads</th>
+              </tr>
+            </thead>
+            <tbody id="runs-table-body">
+              {% for r in runs %}
+              <tr>
+                <td>#{{ r.id }}</td>
+                <td><strong>{{ r.target_role }}</strong></td>
+                <td>{{ r.created_at[:19] }}</td>
+                <td>{{ r.selected_project_ids | length }} selected</td>
+                <td>{{ r.added_skills | length }} added</td>
+                <td class="download-cell">
+                  <a href="/api/download/{{ r.id }}/docx" class="text-btn" download>DOCX</a>
+                  {% if r.pdf_path %}
+                  <a href="/api/download/{{ r.id }}/pdf" class="text-btn red-btn" download>PDF</a>
+                  {% else %}
+                  <span class="text-muted">No PDF</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Project -->
+  <div id="modal-project" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add New Project</h3>
+        <button type="button" class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <form id="add-project-form">
+        <div class="form-group">
+          <label for="m_proj_title">Project Title</label>
+          <input type="text" id="m_proj_title" required placeholder="e.g. Distributed Cache & Invalidation Proxy">
+        </div>
+        <div class="form-group">
+          <label for="m_proj_domain">Domain</label>
+          <input type="text" id="m_proj_domain" required placeholder="e.g. Distributed Systems & Caching">
+        </div>
+        <div class="form-group">
+          <label for="m_proj_tech">Tech Stack (comma separated)</label>
+          <input type="text" id="m_proj_tech" required placeholder="e.g. Python, Redis, FastAPI, Docker">
+        </div>
+        <div class="form-group">
+          <label for="m_proj_summary">Summary</label>
+          <textarea id="m_proj_summary" rows="2" required placeholder="One-sentence description of the project..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="m_proj_bullets">Action Bullets (one per line)</label>
+          <textarea id="m_proj_bullets" rows="3" required placeholder="Architected...&#10;Reduced latency by...&#10;Integrated..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="primary-btn">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Skill -->
+  <div id="modal-skill" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add New Skill</h3>
+        <button type="button" class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <form id="add-skill-form">
+        <div class="form-group">
+          <label for="m_skill_name">Skill Name</label>
+          <input type="text" id="m_skill_name" required placeholder="e.g. Apache Kafka">
+        </div>
+        <div class="form-group">
+          <label for="m_skill_category">Category</label>
+          <input type="text" id="m_skill_category" required placeholder="e.g. Streaming & Message Queues">
+        </div>
+        <div class="form-group">
+          <label for="m_skill_prof">Proficiency Level</label>
+          <select id="m_skill_prof">
+            <option value="known">known</option>
+            <option value="learning">learning</option>
+            <option value="added_for_role">added_for_role</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="primary-btn">Save Skill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
